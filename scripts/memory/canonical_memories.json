@@ -297,5 +297,24 @@
     ],
     "verification": "tools/Verify-AllGates.ps1: ALL 6 HARNESS QUALITY GATES PASSED (100% green)",
     "tags": ["game-launchers", "muicache", "screen-time", "genshin-impact", "graceful-close", "line-budget"]
+  },
+  {
+    "id": "mem_019_multi_stage_time_limit_reminders",
+    "domain": "desktop/windows/focusfence",
+    "category": "feature_enhancement",
+    "title": "Milestone 19: Multi-Stage Daily Limit Reminders (10, 5, 2 Minutes)",
+    "timestamp": "2026-12-01T17:27:00Z",
+    "summary": "Replaced single 5-minute time limit warning boolean with multi-stage reminder tracking at 10, 5, and 2 minutes remaining (Defaults.LimitWarningMinutes). Updated AppDailyUsage.EmittedWarnings, TimeLimitWarning record, TimeLimitTracker evaluation/reconciliation logic (re-arming thresholds upon bonus minutes or increased limits, and skipping superseded thresholds on short allowances), and dynamic balloon tip formatting in MainWindow.xaml.cs. Expanded TimeLimitChecks and StorageChecks (+8 checks, 101 total integration checks).",
+    "files_affected": [
+      "src/FocusFence.Core/Models.cs",
+      "src/FocusFence.Core/TimeLimitModels.cs",
+      "src/FocusFence.Core/TimeLimitTracker.cs",
+      "src/FocusFence.App/MainWindow.xaml.cs",
+      "tests/FocusFence.Tests/TimeLimitChecks.cs",
+      "tests/FocusFence.Tests/StorageChecks.cs",
+      "docs/PROGRESS.md"
+    ],
+    "verification": "tools/Verify-AllGates.ps1: ALL 6 HARNESS QUALITY GATES PASSED (100% green)",
+    "tags": ["time-limits", "notifications", "multi-stage-reminders", "domain-logic", "unit-tests", "line-budget"]
   }
 ]

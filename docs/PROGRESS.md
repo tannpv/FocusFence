@@ -271,8 +271,21 @@
 * **Comprehensive Verification**:
   - `tools/Verify-AllGates.ps1`: **ALL 6 GATES PASSED (100% GREEN)** — Line Budgets (67 files), Build (6 projects), Integration Tests (93 checks), WPF UI Smoke (11 checks), AppLocker Policy (63 checks), Canonical Memory (18 records).
 
+### Milestone 19: Multi-Stage Daily Limit Reminders (10, 5, 2 Minutes)
+* **Date**: 2026-12-01
+* **Branch**: `feature/multi-stage-time-limit-warnings` (Merged via `--no-ff` into `main`)
+* **Achievements**:
+  - Added centralized reminder thresholds `[10, 5, 2]` in [Models.cs](file:///c:/Users/tannp/Documents/projects/window-manage/src/FocusFence.Core/Models.cs) (`Defaults.LimitWarningMinutes`).
+  - Replaced `AppDailyUsage.WarningEmitted` with `EmittedWarnings` (`List<int>`) and introduced `TimeLimitWarning(AppTarget Target, int RemainingMinutes)` in [TimeLimitModels.cs](file:///c:/Users/tannp/Documents/projects/window-manage/src/FocusFence.Core/TimeLimitModels.cs).
+  - Updated [TimeLimitTracker.cs](file:///c:/Users/tannp/Documents/projects/window-manage/src/FocusFence.Core/TimeLimitTracker.cs) with threshold progression tracking, automatic flag reconciliation on bonus grants or increased allowances, and suppression of false higher thresholds when total allowance is short (e.g., 5m).
+  - Updated [MainWindow.xaml.cs](file:///c:/Users/tannp/Documents/projects/window-manage/src/FocusFence.App/MainWindow.xaml.cs) tray notifications to display exact remaining warning minutes dynamically.
+  - Expanded [TimeLimitChecks.cs](file:///c:/Users/tannp/Documents/projects/window-manage/tests/FocusFence.Tests/TimeLimitChecks.cs) and [StorageChecks.cs](file:///c:/Users/tannp/Documents/projects/window-manage/tests/FocusFence.Tests/StorageChecks.cs) (+8 checks, **101 total integration checks**).
+* **Line Budget Compliance**: All 67 files strictly meet the $\le 120$ lines target (0 violations > 150, 0 warnings > 120).
+* **Comprehensive Verification**:
+  - `tools/Verify-AllGates.ps1`: **ALL 6 GATES PASSED (100% GREEN)** — Line Budgets (67 files), Build (6 projects), Integration Tests (101 checks), WPF UI Smoke (11 checks), AppLocker Policy (63 checks), Canonical Memory (19 records).
+
 ### Persistent Vector Memory & Contabo Milvus Sync
-* **Store**: [scripts/memory/canonical_memories.json](file:///c:/Users/tannp/Documents/projects/window-manage/scripts/memory/canonical_memories.json) (18 canonical milestone records).
+* **Store**: [scripts/memory/canonical_memories.json](file:///c:/Users/tannp/Documents/projects/window-manage/scripts/memory/canonical_memories.json) (19 canonical milestone records).
 * **Sync Tool**: [scripts/memory/milvus_sync.py](file:///c:/Users/tannp/Documents/projects/window-manage/scripts/memory/milvus_sync.py) (111 lines, Rule #1 compliant).
 * **Governing Specification**: Contabo Milvus Vector DB Sync Rule (`rule.database.milvus-contabo-sync`).
 * **Environment Contract**: `MILVUS_HOST`, `MILVUS_PORT`, `MILVUS_USER`, `MILVUS_PASSWORD`, `MILVUS_COLLECTION`.
