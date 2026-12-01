@@ -50,6 +50,14 @@ internal static class Program
             ((Button)limitEditor.FindName("SaveLimitButton")).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
             if (store.State.TimeLimits.Count != 1 || store.State.TimeLimits[0].DailyMinutes != 60 || !store.State.TimeLimits[0].Enabled)
                 throw new Exception("Time limit editor did not persist the daily limit.");
+            var limitRows = ((ListBox)limitEditor.FindName("LimitsList")).ItemsSource as System.Collections.Generic.IEnumerable<FocusFence.App.TimeLimitRow>;
+            if (limitRows?.SingleOrDefault()?.RemainingPercent != 100.0)
+                throw new Exception("Time limit row did not initialize remaining time bar at 100%.");
+            store.State.DailyUsages.Add(new() { Date = DateOnly.FromDateTime(DateTime.Now), Path = @"C:\Games\roblox.exe", UsedSeconds = 1800 });
+            limitEditor.Refresh();
+            var halfRow = ((ListBox)limitEditor.FindName("LimitsList")).ItemsSource.Cast<FocusFence.App.TimeLimitRow>().Single();
+            if (Math.Abs(halfRow.RemainingPercent - 50.0) > 0.1)
+                throw new Exception("Time limit remaining bar did not update proportionally with screen time usage.");
             var appPicker = (ComboBox)limitEditor.FindName("AppPicker");
             if (appPicker.Items.Count > 0)
             {

@@ -46,17 +46,7 @@ public partial class TimeLimitEditor : UserControl
     public void Refresh()
     {
         if (state is null || tracker is null) return;
-        LimitsList.ItemsSource = state.TimeLimits.Select(limit =>
-        {
-            var st = tracker.GetStatus(limit.Path);
-            var usedMin = (st?.UsedSeconds ?? 0) / 60;
-            var remMin = (st?.RemainingSeconds ?? 0) / 60;
-            var summary = $"{usedMin}m used of {st?.TotalAllowedSeconds / 60 ?? limit.DailyMinutes}m allowance • {remMin}m left today";
-            var isBlocked = st?.IsExhausted == true;
-            var statusText = !limit.Enabled ? "Disabled" : (isBlocked ? "Limit reached (Blocked)" : "Active");
-            var statusColor = !limit.Enabled ? Brushes.Gray : (isBlocked ? Brushes.Firebrick : Brushes.SeaGreen);
-            return new TimeLimitRow(limit, summary, statusText, statusColor, limit.Enabled ? "Disable" : "Enable");
-        }).ToList();
+        LimitsList.ItemsSource = state.TimeLimits.Select(limit => TimeLimitRow.Create(limit, tracker.GetStatus(limit.Path))).ToList();
     }
 
     private void SelectLimit(object sender, SelectionChangedEventArgs e)
