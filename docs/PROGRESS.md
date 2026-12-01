@@ -284,8 +284,20 @@
 * **Comprehensive Verification**:
   - `tools/Verify-AllGates.ps1`: **ALL 6 GATES PASSED (100% GREEN)** — Line Budgets (67 files), Build (6 projects), Integration Tests (101 checks), WPF UI Smoke (11 checks), AppLocker Policy (63 checks), Canonical Memory (19 records).
 
+### Milestone 20: Visual Remaining Time Bar in TimeLimitEditor
+* **Date**: 2026-12-01
+* **Branch**: `feature/time-limit-remaining-bar` (Merged via `--no-ff` into `main`)
+* **Achievements**:
+  - Added a live remaining-time `ProgressBar` to each list item in [TimeLimitEditor.xaml](file:///c:/Users/tannp/Documents/projects/window-manage/src/FocusFence.App/TimeLimitEditor.xaml) with `HorizontalContentAlignment="Stretch"` and semantic coloring (`SeaGreen` > 10m, `DarkOrange` $\le 10\text{m}$, `Firebrick` $\le 2\text{m}$ or exhausted, `Silver` disabled).
+  - Extracted row formatting, duration display, and percentage calculation into `TimeLimitRow.Create` in [TimeLimitRow.cs](file:///c:/Users/tannp/Documents/projects/window-manage/src/FocusFence.App/TimeLimitRow.cs), shrinking [TimeLimitEditor.xaml.cs](file:///c:/Users/tannp/Documents/projects/window-manage/src/FocusFence.App/TimeLimitEditor.xaml.cs) to 109 lines.
+  - Increased visible tab refresh cadence in [MainWindow.xaml.cs](file:///c:/Users/tannp/Documents/projects/window-manage/src/FocusFence.App/MainWindow.xaml.cs) from 15s to 5s when the `Time limits` tab is selected.
+  - Expanded [Program.cs](file:///c:/Users/tannp/Documents/projects/window-manage/tests/FocusFence.UiSmoke/Program.cs) to verify initial 100% and proportional 50% time-bar updates.
+* **Line Budget Compliance**: All 67 files strictly meet the $\le 120$ lines target (0 violations > 150, 0 warnings > 120).
+* **Comprehensive Verification**:
+  - `tools/Verify-AllGates.ps1`: **ALL 6 GATES PASSED (100% GREEN)** — Line Budgets (67 files), Build (6 projects), Integration Tests (101 checks), WPF UI Smoke (11 checks), AppLocker Policy (63 checks), Canonical Memory (20 records).
+
 ### Persistent Vector Memory & Contabo Milvus Sync
-* **Store**: [scripts/memory/canonical_memories.json](file:///c:/Users/tannp/Documents/projects/window-manage/scripts/memory/canonical_memories.json) (19 canonical milestone records).
+* **Store**: [scripts/memory/canonical_memories.json](file:///c:/Users/tannp/Documents/projects/window-manage/scripts/memory/canonical_memories.json) (20 canonical milestone records).
 * **Sync Tool**: [scripts/memory/milvus_sync.py](file:///c:/Users/tannp/Documents/projects/window-manage/scripts/memory/milvus_sync.py) (111 lines, Rule #1 compliant).
 * **Governing Specification**: Contabo Milvus Vector DB Sync Rule (`rule.database.milvus-contabo-sync`).
 * **Environment Contract**: `MILVUS_HOST`, `MILVUS_PORT`, `MILVUS_USER`, `MILVUS_PASSWORD`, `MILVUS_COLLECTION`.

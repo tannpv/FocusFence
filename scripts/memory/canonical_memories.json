@@ -316,5 +316,23 @@
     ],
     "verification": "tools/Verify-AllGates.ps1: ALL 6 HARNESS QUALITY GATES PASSED (100% green)",
     "tags": ["time-limits", "notifications", "multi-stage-reminders", "domain-logic", "unit-tests", "line-budget"]
+  },
+  {
+    "id": "mem_020_time_limit_remaining_bar",
+    "domain": "desktop/windows/focusfence",
+    "category": "feature_enhancement",
+    "title": "Milestone 20: Visual Remaining Time Bar in TimeLimitEditor",
+    "timestamp": "2026-12-01T17:33:00Z",
+    "summary": "Added a live visual remaining-time ProgressBar to each entry in TimeLimitEditor.xaml with stretched row alignment and semantic warning colors tied to Defaults.LimitWarningMinutes thresholds (green > 10m, amber <= 10m, red <= 2m or exhausted, silver when disabled). Extracted row view-model construction and sub-minute duration formatting into TimeLimitRow.Create(), reducing TimeLimitEditor.xaml.cs to 109 lines. Increased live Time limits tab refresh frequency in MainWindow.xaml.cs to every 5 seconds when active. Added proportional progress bar assertions to FocusFence.UiSmoke.",
+    "files_affected": [
+      "src/FocusFence.App/TimeLimitRow.cs",
+      "src/FocusFence.App/TimeLimitEditor.xaml",
+      "src/FocusFence.App/TimeLimitEditor.xaml.cs",
+      "src/FocusFence.App/MainWindow.xaml.cs",
+      "tests/FocusFence.UiSmoke/Program.cs",
+      "docs/PROGRESS.md"
+    ],
+    "verification": "tools/Verify-AllGates.ps1: ALL 6 HARNESS QUALITY GATES PASSED (100% green)",
+    "tags": ["wpf", "progress-bar", "time-limits", "ui-ux", "modularization", "line-budget"]
   }
 ]
