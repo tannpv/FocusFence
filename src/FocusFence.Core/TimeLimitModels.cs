@@ -18,8 +18,9 @@ public sealed class AppDailyUsage
     public string Path { get; set; } = "";
     public int UsedSeconds { get; set; }
     public int BonusMinutes { get; set; }
-    public bool WarningEmitted { get; set; }
+    public List<int> EmittedWarnings { get; set; } = [];
     public bool ExhaustedEmitted { get; set; }
 }
 
+public sealed record TimeLimitWarning(AppTarget Target, int RemainingMinutes);
 public sealed record TimeLimitStatus(AppTimeLimit Limit, int UsedSeconds, int TotalAllowedSeconds, int RemainingSeconds, bool IsExhausted);

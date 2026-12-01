@@ -21,11 +21,11 @@ internal static class StorageChecks
         check(scheduledState.Schedules.Single().StartsAt == new TimeOnly(9, 0) && scheduledState.SkippedSchedules.Count == 1, "Schedules and skipped periods survive JSON persistence");
         state.ManagedDraft = new("TestStandardUser", true, false);
         state.TimeLimits.Add(new(@"C:\Games\stored.exe", "Stored Game", 45, true));
-        state.DailyUsages.Add(new() { Date = DateOnly.FromDateTime(DateTime.UtcNow), Path = @"C:\Games\stored.exe", UsedSeconds = 600 });
+        state.DailyUsages.Add(new() { Date = DateOnly.FromDateTime(DateTime.UtcNow), Path = @"C:\Games\stored.exe", UsedSeconds = 600, EmittedWarnings = [10, 5] });
         store.Save(state);
         var loadedState = store.Load();
         check(loadedState.ManagedDraft == state.ManagedDraft, "Managed account and policy options survive settings reload");
-        check(loadedState.TimeLimits.Single().DailyMinutes == 45 && loadedState.DailyUsages.Single().UsedSeconds == 600, "Time limits and daily usages survive JSON persistence");
+        check(loadedState.TimeLimits.Single().DailyMinutes == 45 && loadedState.DailyUsages.Single().UsedSeconds == 600 && loadedState.DailyUsages.Single().EmittedWarnings.SequenceEqual([10, 5]), "Time limits and daily usages survive JSON persistence");
         File.WriteAllText(path, "{}");
         check(store.Load().Schedules.Count == 0, "Legacy settings load with schedules disabled by default");
         check(store.Load().ManagedDraft == new ManagedPolicyDraft(), "Legacy settings receive an empty managed-account draft");
