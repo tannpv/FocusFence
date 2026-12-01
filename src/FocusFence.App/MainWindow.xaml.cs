@@ -97,7 +97,7 @@ public partial class MainWindow : Window
             timeLimits.RecordActiveTime(1);
             var limitEval = timeLimits.Evaluate();
             foreach (var warning in limitEval.Warnings)
-                tray.ShowBalloonTip(Defaults.NotificationMilliseconds, "Daily limit warning", $"{warning.Name} has 5 minutes remaining today.", Forms.ToolTipIcon.Warning);
+                tray.ShowBalloonTip(Defaults.NotificationMilliseconds, "Daily limit warning", $"{warning.Target.Name} has {warning.RemainingMinutes} {(warning.RemainingMinutes == 1 ? "minute" : "minutes")} remaining today.", Forms.ToolTipIcon.Warning);
             foreach (var exhausted in limitEval.NewlyExhausted)
                 tray.ShowBalloonTip(Defaults.NotificationMilliseconds, "Daily limit reached", $"{exhausted.Name} has reached its daily limit today.", Forms.ToolTipIcon.Info);
             targets.AddRange(limitEval.Blocked.Where(a => policy.GetRejection(a.Path) is null));

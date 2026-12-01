@@ -39,19 +39,19 @@ internal static class TimeLimitChecks
         var mcStatus = tracker.GetStatus(@"C:\Games\minecraft.exe");
         check(mcStatus is null || mcStatus.UsedSeconds == 0, "Disabled limit app does not accumulate time");
 
-        // 5. 5-minute warning triggers once
+        // 5. Multi-stage warnings at 10, 5, and 2 minutes remaining
         foreground.ActivePath = @"C:\Games\roblox.exe";
-        tracker.RecordActiveTime(3590 - 300); // 3300 seconds total (remaining = 300s = 5m)
-        var evaluation = tracker.Evaluate();
-        check(evaluation.Warnings.Any(w => w.Path.Equals(@"C:\Games\roblox.exe", StringComparison.OrdinalIgnoreCase)), "Warning emitted at 5 minutes remaining");
-        check(!evaluation.Blocked.Any(b => b.Path.Equals(@"C:\Games\roblox.exe", StringComparison.OrdinalIgnoreCase)), "App is not yet blocked at 5 minutes remaining");
-
-        // Repeated evaluate does not re-emit warning
-        var eval2 = tracker.Evaluate();
-        check(!eval2.Warnings.Any(w => w.Path.Equals(@"C:\Games\roblox.exe", StringComparison.OrdinalIgnoreCase)), "Warning is not re-emitted on subsequent evaluation");
+        foreach (var (stepSeconds, expectedMinutes) in new[] { (3000 - 10, 10), (300, 5), (180, 2) })
+        {
+            tracker.RecordActiveTime(stepSeconds);
+            var eval = tracker.Evaluate();
+            check(eval.Warnings.Any(w => w.Target.Path.Equals(@"C:\Games\roblox.exe", StringComparison.OrdinalIgnoreCase) && w.RemainingMinutes == expectedMinutes), $"Warning emitted at {expectedMinutes} minutes remaining");
+            check(!eval.Blocked.Any(b => b.Path.Equals(@"C:\Games\roblox.exe", StringComparison.OrdinalIgnoreCase)), $"App is not yet blocked at {expectedMinutes} minutes remaining");
+            check(tracker.Evaluate().Warnings.Count == 0, $"{expectedMinutes}m warning is not re-emitted on subsequent evaluation");
+        }
 
         // 6. Expiry blocks the app
-        tracker.RecordActiveTime(300); // reaches 3600s
+        tracker.RecordActiveTime(120); // reaches 3600s
         var evalBlocked = tracker.Evaluate();
         check(evalBlocked.Blocked.Any(b => b.Path.Equals(@"C:\Games\roblox.exe", StringComparison.OrdinalIgnoreCase)), "App is blocked once daily limit is exhausted");
         check(evalBlocked.NewlyExhausted.Any(e => e.Path.Equals(@"C:\Games\roblox.exe", StringComparison.OrdinalIgnoreCase)), "Newly exhausted notification emitted on exhaustion");
@@ -59,11 +59,19 @@ internal static class TimeLimitChecks
         check(!evalBlockedAgain.NewlyExhausted.Any(e => e.Path.Equals(@"C:\Games\roblox.exe", StringComparison.OrdinalIgnoreCase)), "Exhausted notification is not re-emitted on subsequent evaluation");
         check(tracker.GetStatus(@"C:\Games\roblox.exe")!.IsExhausted, "App status reports exhausted");
 
-        // 7. Parent bonus minutes unblocks the app
+        // 7. Parent bonus minutes unblocks the app and re-arms warnings
         tracker.GrantBonusMinutes(@"C:\Games\roblox.exe", 15);
         var evalBonus = tracker.Evaluate();
         check(!evalBonus.Blocked.Any(b => b.Path.Equals(@"C:\Games\roblox.exe", StringComparison.OrdinalIgnoreCase)), "Granting bonus minutes unblocks the app");
         check(tracker.GetStatus(@"C:\Games\roblox.exe")!.RemainingSeconds == 900, "Bonus minutes added to remaining time");
+        tracker.RecordActiveTime(300); // drops to 600s remaining (10m)
+        check(tracker.Evaluate().Warnings.Any(w => w.RemainingMinutes == 10), "10m warning re-arms after granting bonus minutes");
+
+        // 7b. Short daily allowance (5m) starts with 5m warning rather than 10m
+        var shortState = new AppState { TimeLimits = [new(@"C:\Games\short.exe", "Short", 5, true)] };
+        var shortTracker = new TimeLimitTracker(shortState, clock, foreground);
+        var shortEval = shortTracker.Evaluate();
+        check(shortEval.Warnings.SingleOrDefault()?.RemainingMinutes == 5 && shortEval.Warnings.Count == 1, "Short 5m allowance emits 5m warning without false 10m warning");
 
         // 8. Midnight rollover resets usage for the new calendar day
         clock.Advance(TimeSpan.FromDays(1)); // Next day

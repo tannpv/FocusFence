@@ -1,6 +1,6 @@
 namespace FocusFence.Core;
 
-public sealed record TimeLimitEvaluation(IReadOnlyList<AppTarget> Blocked, IReadOnlyList<AppTarget> Warnings, IReadOnlyList<AppTarget> NewlyExhausted);
+public sealed record TimeLimitEvaluation(IReadOnlyList<AppTarget> Blocked, IReadOnlyList<TimeLimitWarning> Warnings, IReadOnlyList<AppTarget> NewlyExhausted);
 
 public sealed class TimeLimitTracker(AppState state, TimeProvider clock, IForegroundTracker foreground)
 {
@@ -22,13 +22,14 @@ public sealed class TimeLimitTracker(AppState state, TimeProvider clock, IForegr
     {
         EnsurePruned();
         var blocked = new List<AppTarget>();
-        var warnings = new List<AppTarget>();
+        var warnings = new List<TimeLimitWarning>();
         var exhausted = new List<AppTarget>();
         foreach (var limit in state.TimeLimits.Where(l => l.Enabled))
         {
             var usage = GetOrCreateTodayUsage(limit.Path);
             var totalAllowed = (limit.DailyMinutes + usage.BonusMinutes) * 60;
             var remaining = Math.Max(0, totalAllowed - usage.UsedSeconds);
+            ReconcileFlags(usage, remaining);
             if (remaining == 0)
             {
                 blocked.Add(new(limit.Name, limit.Path));
@@ -37,12 +38,14 @@ public sealed class TimeLimitTracker(AppState state, TimeProvider clock, IForegr
                     exhausted.Add(new(limit.Name, limit.Path));
                     usage.ExhaustedEmitted = true;
                 }
+                continue;
             }
-            else if (remaining <= 300 && !usage.WarningEmitted)
-            {
-                warnings.Add(new(limit.Name, limit.Path));
-                usage.WarningEmitted = true;
-            }
+            var crossed = Defaults.LimitWarningMinutes.Where(m => remaining <= m * 60).Order().ToList();
+            if (crossed.Count == 0) continue;
+            var urgent = crossed[0];
+            if (!usage.EmittedWarnings.Contains(urgent)) warnings.Add(new(new(limit.Name, limit.Path), urgent));
+            foreach (var m in crossed)
+                if (!usage.EmittedWarnings.Contains(m)) usage.EmittedWarnings.Add(m);
         }
         return new(blocked, warnings, exhausted);
     }
@@ -53,8 +56,14 @@ public sealed class TimeLimitTracker(AppState state, TimeProvider clock, IForegr
         usage.BonusMinutes += minutes;
         var limit = state.TimeLimits.FirstOrDefault(l => string.Equals(l.Path, path, StringComparison.OrdinalIgnoreCase));
         if (limit is null) return;
-        var remaining = (limit.DailyMinutes + usage.BonusMinutes) * 60 - usage.UsedSeconds;
-        if (remaining > 300) usage.WarningEmitted = false;
+        var remaining = Math.Max(0, (limit.DailyMinutes + usage.BonusMinutes) * 60 - usage.UsedSeconds);
+        ReconcileFlags(usage, remaining);
+    }
+
+    private static void ReconcileFlags(AppDailyUsage usage, int remaining)
+    {
+        usage.EmittedWarnings ??= [];
+        usage.EmittedWarnings.RemoveAll(m => remaining > m * 60);
         if (remaining > 0) usage.ExhaustedEmitted = false;
     }
 

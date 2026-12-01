@@ -7,6 +7,7 @@ public static class Defaults
     public const int PollMilliseconds = 1000;
     public const int NotificationMilliseconds = 3000;
     public const int MaximumSessionMinutes = 1440;
+    public static readonly int[] LimitWarningMinutes = [10, 5, 2];
     public static readonly TimeOnly ScheduleStart = new(9, 0);
     public static readonly TimeOnly ScheduleEnd = new(17, 0);
 }
