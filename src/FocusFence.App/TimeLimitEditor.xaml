@@ -21,7 +21,7 @@
    <StackPanel>
     <TextBlock Text="Child &amp; game daily time limits" FontSize="22" FontWeight="SemiBold" Margin="0,4"/>
     <TextBlock Text="Limits active foreground screen time. Once a daily limit runs out, the app is automatically closed and blocked until midnight. Parents can grant bonus time with their PIN." TextWrapping="Wrap" Margin="0,0,0,12" Foreground="#62736A"/>
-    <ListBox x:Name="LimitsList" Margin="0,4" MinHeight="200" MaxHeight="340" SelectionChanged="SelectLimit">
+    <ListBox x:Name="LimitsList" HorizontalContentAlignment="Stretch" Margin="0,4" MinHeight="200" MaxHeight="340" SelectionChanged="SelectLimit">
      <ListBox.ItemTemplate>
       <DataTemplate>
        <DockPanel Margin="6">
@@ -36,6 +36,7 @@
         <StackPanel VerticalAlignment="Center">
          <TextBlock Text="{Binding Limit.Name}" FontWeight="SemiBold"/>
          <TextBlock Text="{Binding UsageSummary}" FontSize="11" Foreground="#62736A"/>
+         <ProgressBar Value="{Binding RemainingPercent, Mode=OneWay}" Maximum="100" Height="6" Margin="0,5,12,0" Foreground="{Binding BarColor}" Background="#E6ECE9" BorderThickness="0" AutomationProperties.Name="Remaining time bar"/>
         </StackPanel>
        </DockPanel>
       </DataTemplate>
